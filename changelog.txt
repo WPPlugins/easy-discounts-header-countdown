@@ -1,0 +1,35 @@
+== Easy Discounts & Header Countdown for WooCommerce: earlier versions ==
+
+The current changelog is in readme.txt.
+
+= 1.1.0 =
+* New: countdown campaigns rebuilt around Schedule, WooCommerce, Expiry Actions, Appearance and Header Bar tabs, with a live preview.
+* New: header announcement bar (top or bottom), start dates for one-time countdowns, IP-address detection and restart options for evergreen countdowns.
+* New: expiry actions — redirect, hide "Add to cart", change stock status — alongside hide and message.
+* New: "below review rating" position, stock and sale conditions, call-to-action button, per-campaign labels, colours and sizes.
+* New: Countdown Timer block and Elementor widget; `[ubwc_timer]` without an id shows the campaigns for the current product; `[ubwc_bulk_table]`.
+* New: discount rules gain Apply When (with others / discard others / only if none), bulk tiers with maximum quantities, restricted products and categories, product search, coupon and cart-size conditions, and a customer-facing label.
+* Fixed: product-page timers and the volume table did not appear on Elementor, block-theme and other page-builder product templates.
+* Fixed: two matching product rules compounded (10% + 10% gave 19%); savings now add up on the original price.
+* Fixed: the dismiss button did not hide the sticky bar.
+* Fixed: an evergreen discount could apply to visitors who had never been shown its countdown.
+
+= 1.0.3 =
+* Removed an unnecessary permalink flush on activation. It did nothing (neither post type creates rewrite rules) and on some hosting stacks it made activation fail with a redirect error.
+
+= 1.0.2 =
+* Fixed the free and Pro editions both running at once when Pro was installed, which could send wp-admin into a redirect loop. The free edition now stands aside automatically whenever Pro is present.
+* The countdown's screen-reader summary now says "1 day" instead of "1 days".
+
+= 1.0.1 =
+* Fixed a fatal error that took down every frontend page as soon as a countdown timer was published.
+* Fixed evergreen timers never persisting their start, which made them reset on every page load and never expire — so a discount linked to an evergreen timer never stopped applying.
+* Fixed discount rules with no stored priority being silently skipped.
+* Cart-wide rules now support the "fixed price" discount type instead of ignoring it.
+* Saving the settings page no longer discards the countdown unit labels.
+* Redesigned the countdown and admin screens; timers now inherit your theme's colours, show how much of the window is left, and mark the final stretch.
+* Accessibility: the countdown no longer announces itself to screen readers every second.
+* The sticky bar can be dismissed for the session and no longer covers the page footer.
+
+= 1.0.0 =
+* Initial public release. Fuses discount rules and countdown timers into a single plugin with a linked-offer feature.

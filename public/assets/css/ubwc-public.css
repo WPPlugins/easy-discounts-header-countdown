@@ -1,0 +1,826 @@
+/**
+ * Discounts & Header Countdown Sales — frontend styles
+ *
+ * Design intent: a precision instrument, not a shouty banner. The countdown
+ * reads as a small piece of hardware set into the page — hairline rings,
+ * tabular digits, a depletion track — so it carries urgency through structure
+ * rather than through colour volume. Everything is derived from two tokens
+ * (--ubwc-surface, --ubwc-ink) which the admin can set per campaign, so a store
+ * owner changing one colour gets a coherent result instead of a broken one.
+ *
+ * It also has to survive arbitrary themes, so containers are explicit about
+ * box-sizing, margins, borders and backgrounds rather than trusting inheritance.
+ */
+
+/* -------------------------------------------------------------------------
+ * Tokens
+ *
+ * An inline timer inherits the theme's own text colour and derives everything
+ * else from it, so it reads correctly on a light theme, a dark theme, or a
+ * coloured section without anyone configuring anything. Notably it does NOT
+ * follow prefers-color-scheme: that describes the visitor's OS, not the site,
+ * and honouring it puts dark boxes on light shops.
+ *
+ * Where color-mix is unavailable the fallbacks are neutral greys at low alpha,
+ * which stay legible against both light and dark backgrounds.
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer {
+	/* Overridden per campaign by inline custom properties from the admin. */
+	--ubwc-surface: transparent;
+	--ubwc-ink: currentColor;
+
+	--ubwc-muted: rgba(128, 128, 128, 0.95);
+	--ubwc-hairline: rgba(128, 128, 128, 0.32);
+	--ubwc-hairline-soft: rgba(128, 128, 128, 0.16);
+	--ubwc-cell: rgba(128, 128, 128, 0.1);
+	--ubwc-cell-edge: rgba(255, 255, 255, 0.14);
+
+	--ubwc-accent: currentColor;
+	--ubwc-accent-urgent: #d6341f;
+	--ubwc-live: var(--ubwc-accent);
+
+	--ubwc-radius: 12px;
+	--ubwc-radius-cell: 9px;
+	--ubwc-gap: 0.5rem;
+
+	box-sizing: border-box;
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+	margin: 1.15em 0;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--ubwc-hairline);
+	border-radius: var(--ubwc-radius);
+	background: var(--ubwc-surface);
+	color: var(--ubwc-ink);
+	font-family: inherit;
+	line-height: 1.25;
+	text-align: left;
+}
+
+.ubwc-timer *,
+.ubwc-timer *::before,
+.ubwc-timer *::after {
+	box-sizing: border-box;
+}
+
+/* Derive the supporting tones from the actual ink colour, whatever it is. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+	.ubwc-timer {
+		--ubwc-muted: color-mix(in srgb, currentColor 66%, transparent);
+		--ubwc-hairline: color-mix(in srgb, currentColor 22%, transparent);
+		--ubwc-hairline-soft: color-mix(in srgb, currentColor 11%, transparent);
+		--ubwc-cell: color-mix(in srgb, currentColor 7%, transparent);
+		--ubwc-cell-edge: color-mix(in srgb, currentColor 5%, transparent);
+	}
+
+	/* A campaign that sets its own surface becomes a solid object again, so it
+	   gets the lift and depth that a tinted panel needs. */
+	.ubwc-timer[style*="--ubwc-surface"] {
+		--ubwc-cell-edge: color-mix(in srgb, #fff 30%, transparent);
+		box-shadow:
+			0 1px 2px rgba(12, 16, 22, 0.05),
+			0 10px 26px -18px rgba(12, 16, 22, 0.35);
+	}
+}
+
+.ubwc-timer__inner {
+	padding: 0.85rem 1.05rem 0.95rem;
+}
+
+/* -------------------------------------------------------------------------
+ * Headline + live beacon
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer__headline {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	margin: 0 0 0.7rem;
+	padding: 0;
+	color: var(--ubwc-headline-color, var(--ubwc-muted));
+	font-size: var(--ubwc-headline-size, 0.7rem);
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+
+.ubwc-timer__headline-text {
+	min-width: 0;
+}
+
+/* A small breathing dot: the one piece of motion that says "this is live". */
+.ubwc-timer__beacon {
+	position: relative;
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--ubwc-live);
+}
+
+.ubwc-timer__beacon::after {
+	content: "";
+	position: absolute;
+	inset: -3px;
+	border: 1px solid var(--ubwc-live);
+	border-radius: 50%;
+	opacity: 0;
+	animation: ubwc-beacon 2.6s ease-out infinite;
+}
+
+@keyframes ubwc-beacon {
+	0% {
+		opacity: 0.65;
+		transform: scale(0.55);
+	}
+	70%,
+	100% {
+		opacity: 0;
+		transform: scale(1.5);
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Digits
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer__digits {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-start;
+	gap: var(--ubwc-gap);
+}
+
+.ubwc-timer__group {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.38rem;
+}
+
+.ubwc-timer__cell {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75ch;
+	padding: 0.34em 0.4em 0.3em;
+	overflow: hidden;
+	border: 1px solid var(--ubwc-hairline-soft);
+	border-radius: var(--ubwc-radius-cell);
+	background-color: var(--ubwc-cell);
+	background-image: linear-gradient(180deg, var(--ubwc-cell-edge) 0%, transparent 42%);
+}
+
+/* The seam. A whisper of split-flap, not a costume. */
+.ubwc-timer__cell::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 0;
+	left: 0;
+	border-top: 1px solid var(--ubwc-hairline-soft);
+	pointer-events: none;
+}
+
+.ubwc-timer__value {
+	display: block;
+	color: var(--ubwc-digit-color, var(--ubwc-ink));
+	font-size: var(--ubwc-digit-size, clamp(1.4rem, 1.05rem + 1.1vw, 1.85rem));
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: "tnum" 1, "zero" 1;
+	line-height: 1.08;
+	letter-spacing: -0.02em;
+}
+
+.ubwc-timer__label {
+	color: var(--ubwc-label-color, var(--ubwc-muted));
+	font-size: var(--ubwc-label-size, 0.575rem);
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.ubwc-timer__sep {
+	flex: 0 0 auto;
+	align-self: stretch;
+	width: 1px;
+	margin: 0.15rem calc(var(--ubwc-gap) / -8);
+	background: linear-gradient(
+		180deg,
+		transparent,
+		var(--ubwc-hairline) 22%,
+		var(--ubwc-hairline) 62%,
+		transparent
+	);
+}
+
+/* Each changing digit gets one soft lift — enough to register, never busy. */
+.ubwc-timer__group.is-tick-a .ubwc-timer__value {
+	animation: ubwc-tick-a 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.ubwc-timer__group.is-tick-b .ubwc-timer__value {
+	animation: ubwc-tick-b 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes ubwc-tick-a {
+	0% {
+		opacity: 0.25;
+		transform: translateY(-42%);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes ubwc-tick-b {
+	0% {
+		opacity: 0.25;
+		transform: translateY(-42%);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Depletion track
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer__track {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 2px;
+	background: var(--ubwc-hairline-soft);
+}
+
+.ubwc-timer__fill {
+	display: block;
+	width: 100%;
+	height: 100%;
+	transform-origin: left center;
+	background: linear-gradient(90deg, var(--ubwc-accent), var(--ubwc-live));
+	transition: transform 950ms linear, background 600ms ease;
+}
+
+/* -------------------------------------------------------------------------
+ * Urgent + expired states
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer.is-urgent {
+	--ubwc-live: var(--ubwc-accent-urgent);
+	border-color: var(--ubwc-accent-urgent);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+	.ubwc-timer.is-urgent {
+		border-color: color-mix(in srgb, var(--ubwc-accent-urgent) 45%, var(--ubwc-hairline));
+	}
+}
+
+.ubwc-timer.is-urgent .ubwc-timer__headline {
+	color: var(--ubwc-accent-urgent);
+}
+
+.ubwc-timer.is-urgent .ubwc-timer__beacon::after {
+	animation-duration: 1.2s;
+}
+
+.ubwc-timer.is-urgent .ubwc-timer__group[data-ubwc-group="seconds"] .ubwc-timer__cell {
+	border-color: var(--ubwc-accent-urgent);
+	color: var(--ubwc-accent-urgent);
+}
+
+.ubwc-timer.is-urgent .ubwc-timer__group[data-ubwc-group="seconds"] .ubwc-timer__value {
+	color: var(--ubwc-accent-urgent);
+}
+
+.ubwc-timer.is-expired {
+	--ubwc-live: var(--ubwc-muted);
+}
+
+.ubwc-timer.is-expired .ubwc-timer__digits {
+	opacity: 0.45;
+	filter: saturate(0.2);
+}
+
+.ubwc-timer.is-expired .ubwc-timer__beacon::after {
+	animation: none;
+}
+
+.ubwc-timer__expired-message {
+	margin: 0.7rem 0 0;
+	padding: 0;
+	color: var(--ubwc-ink);
+	font-size: 0.83rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+/* -------------------------------------------------------------------------
+ * Linked-offer note (the fusion, made visible)
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer__offer-note {
+	display: flex;
+	align-items: baseline;
+	gap: 0.45em;
+	margin: 0.75rem 0 0;
+	padding: 0.45rem 0.6rem;
+	border-radius: 8px;
+	background: var(--ubwc-hairline-soft);
+	color: var(--ubwc-ink);
+	font-size: 0.755rem;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: 0.005em;
+}
+
+.ubwc-timer__offer-note::before {
+	content: "";
+	flex: 0 0 auto;
+	align-self: center;
+	width: 5px;
+	height: 5px;
+	border-radius: 1px;
+	background: var(--ubwc-live);
+	transform: rotate(45deg);
+}
+
+.ubwc-timer--sticky .ubwc-timer__offer-note {
+	margin: 0;
+	padding: 0.3rem 0.55rem;
+	background: transparent;
+}
+
+/* Screen-reader-only status line. The digits above are aria-hidden. */
+.ubwc-timer__a11y {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Sticky bar
+ * ---------------------------------------------------------------------- */
+
+.ubwc-sticky-bar-wrap {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 9999;
+	display: flex;
+	align-items: stretch;
+	transform: translateY(100%);
+	transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ubwc-sticky-bar-wrap.is-visible {
+	transform: translateY(0);
+}
+
+/* Header bars sit in the page flow above the site header, so they push content
+   down instead of covering the theme's own (possibly sticky) header. */
+.ubwc-sticky-bar-wrap--top {
+	position: relative;
+	top: auto;
+	bottom: auto;
+	transform: none;
+	opacity: 0;
+	transition: opacity 320ms ease;
+}
+
+.ubwc-sticky-bar-wrap--top.is-visible {
+	opacity: 1;
+}
+
+.ubwc-sticky-bar-wrap--top .ubwc-timer--sticky {
+	border-top: 0;
+	border-bottom: 1px solid var(--ubwc-hairline);
+	box-shadow: none;
+}
+
+/* The bar floats over the page, so unlike an inline timer it cannot inherit
+   its colours — it needs a self-contained, opaque palette of its own. A
+   campaign's own colours still override this. */
+.ubwc-timer--sticky {
+	--ubwc-surface: #ffffff;
+	--ubwc-ink: #12161c;
+	--ubwc-muted: rgba(18, 22, 28, 0.6);
+	--ubwc-hairline: rgba(18, 22, 28, 0.16);
+	--ubwc-hairline-soft: rgba(18, 22, 28, 0.08);
+	--ubwc-cell: rgba(18, 22, 28, 0.04);
+	--ubwc-cell-edge: rgba(255, 255, 255, 0.75);
+	/* Monochrome like the inline timers: colour is reserved for the urgent state. */
+	--ubwc-accent: var(--ubwc-ink);
+
+	display: flex;
+	flex: 1 1 auto;
+	margin: 0;
+	border: 0;
+	border-top: 1px solid var(--ubwc-hairline);
+	border-radius: 0;
+	background: var(--ubwc-surface);
+	color: var(--ubwc-ink);
+	box-shadow: 0 -10px 30px -22px rgba(12, 16, 22, 0.55);
+}
+
+/* Let the page behind show through, the way a native bar would. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) and
+	(color: color-mix(in srgb, red 50%, blue)) {
+	.ubwc-timer--sticky {
+		-webkit-backdrop-filter: saturate(1.6) blur(14px);
+		backdrop-filter: saturate(1.6) blur(14px);
+		background: color-mix(in srgb, var(--ubwc-surface) 88%, transparent);
+	}
+}
+
+.ubwc-timer--sticky .ubwc-timer__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem 1.5rem;
+	width: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 0.7rem 3.25rem 0.7rem 1.25rem;
+}
+
+.ubwc-timer--sticky .ubwc-timer__headline {
+	margin: 0;
+	font-size: 0.76rem;
+	letter-spacing: 0.055em;
+}
+
+.ubwc-timer--sticky .ubwc-timer__a11y {
+	position: absolute !important;
+}
+
+.ubwc-sticky-bar__dismiss {
+	position: absolute;
+	top: 50%;
+	right: 0.7rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	margin: 0;
+	padding: 0;
+	transform: translateY(-50%);
+	border: 1px solid transparent;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	cursor: pointer;
+	opacity: 0.5;
+	transition: opacity 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.ubwc-sticky-bar__dismiss:hover,
+.ubwc-sticky-bar__dismiss:focus-visible {
+	border-color: currentColor;
+	background: transparent;
+	opacity: 1;
+}
+
+.ubwc-sticky-bar__dismiss:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* Reserve the bar's height at the end of the document so it never sits on top
+   of the footer. The value is measured and set by the script. */
+body.ubwc-has-sticky-bar {
+	padding-bottom: var(--ubwc-bar-space, 0px);
+}
+
+/* -------------------------------------------------------------------------
+ * Layout options: hidden parts, alignment, labels, headline position
+ * ---------------------------------------------------------------------- */
+
+/* Several of these elements are flex containers, which would otherwise
+   override the `hidden` attribute the script and the editor preview rely on. */
+.ubwc-timer [hidden],
+.ubwc-sticky-bar-wrap[hidden] {
+	display: none !important;
+}
+
+.ubwc-timer--align-center {
+	display: table;
+	margin-right: auto;
+	margin-left: auto;
+	text-align: center;
+}
+
+.ubwc-timer--align-right {
+	display: table;
+	margin-left: auto;
+	text-align: right;
+}
+
+.ubwc-timer--align-center .ubwc-timer__digits,
+.ubwc-timer--align-center .ubwc-timer__headline {
+	justify-content: center;
+}
+
+.ubwc-timer--align-right .ubwc-timer__digits,
+.ubwc-timer--align-right .ubwc-timer__headline {
+	justify-content: flex-end;
+}
+
+.ubwc-timer--no-labels .ubwc-timer__label {
+	display: none;
+}
+
+.ubwc-timer--headline-below .ubwc-timer__inner {
+	display: flex;
+	flex-direction: column;
+}
+
+.ubwc-timer--headline-below .ubwc-timer__inner > * {
+	order: 2;
+}
+
+.ubwc-timer--headline-below .ubwc-timer__digits {
+	order: 0;
+}
+
+.ubwc-timer--headline-below .ubwc-timer__headline {
+	order: 1;
+	margin: 0.7rem 0 0;
+}
+
+.ubwc-timer--align-center.ubwc-timer--headline-below .ubwc-timer__inner {
+	align-items: center;
+}
+
+.ubwc-timer--sticky.ubwc-timer--headline-below .ubwc-timer__inner {
+	flex-direction: row;
+}
+
+.ubwc-timer--sticky.ubwc-timer--headline-below .ubwc-timer__headline {
+	margin: 0;
+}
+
+.ubwc-timer.has-message .ubwc-timer__headline,
+.ubwc-timer.has-message .ubwc-timer__digits,
+.ubwc-timer.has-message .ubwc-timer__track {
+	display: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Call to action
+ * ---------------------------------------------------------------------- */
+
+.ubwc-timer__cta-wrap {
+	margin: 0.85rem 0 0;
+	padding: 0;
+}
+
+.ubwc-timer--sticky .ubwc-timer__cta-wrap {
+	margin: 0;
+}
+
+.ubwc-timer .ubwc-timer__cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.25rem;
+	padding: 0.45rem 1.05rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--ubwc-cta-bg, #12161c);
+	color: var(--ubwc-cta-color, #fff);
+	font-size: 0.8rem;
+	font-weight: 650;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+	text-decoration: none;
+	transition: transform 160ms ease, filter 160ms ease;
+}
+
+/* On a campaign with its own background, the button inverts the timer's colours
+   so it can never disappear into a dark (or light) panel. */
+.ubwc-timer[style*="--ubwc-surface"] .ubwc-timer__cta {
+	background: var(--ubwc-cta-bg, var(--ubwc-ink));
+	color: var(--ubwc-cta-color, var(--ubwc-surface));
+}
+
+.ubwc-timer .ubwc-timer__cta:hover,
+.ubwc-timer .ubwc-timer__cta:focus-visible {
+	text-decoration: none;
+	filter: brightness(1.12);
+	transform: translateY(-1px);
+}
+
+.ubwc-timer .ubwc-timer__cta:focus-visible {
+	outline: 2px solid var(--ubwc-cta-bg, #12161c);
+	outline-offset: 2px;
+}
+
+.ubwc-timer.is-expired .ubwc-timer__cta-wrap {
+	display: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Volume discount ladder
+ * ---------------------------------------------------------------------- */
+
+.ubwc-bulk-table-wrap {
+	box-sizing: border-box;
+	margin: 1.4em 0;
+	padding: 0;
+	color: inherit;
+}
+
+.ubwc-bulk-table-wrap * {
+	box-sizing: border-box;
+}
+
+.ubwc-bulk-table-wrap > h4 {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	margin: 0 0 0.65rem;
+	padding: 0;
+	color: inherit;
+	font-size: 0.7rem;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	opacity: 0.62;
+}
+
+/* A hairline rule that runs out from the label to the edge. */
+.ubwc-bulk-table-wrap > h4::after {
+	content: "";
+	flex: 1 1 auto;
+	height: 1px;
+	background: currentColor;
+	opacity: 0.22;
+}
+
+.ubwc-bulk-table {
+	width: 100%;
+	max-width: 26rem;
+	margin: 0;
+	border: 0;
+	border-collapse: collapse;
+	background: transparent;
+	font-size: 0.87rem;
+	line-height: 1.45;
+}
+
+.ubwc-bulk-table thead {
+	background: transparent;
+}
+
+.ubwc-bulk-table th,
+.ubwc-bulk-table td {
+	border: 0;
+	background: transparent;
+	vertical-align: middle;
+}
+
+/* The header is structural, not decorative — keep it for assistive tech and
+   let the ladder itself carry the visual weight. */
+.ubwc-bulk-table thead th {
+	padding: 0 0 0.35rem;
+	color: inherit;
+	font-size: 0.62rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-align: left;
+	text-transform: uppercase;
+	opacity: 0.5;
+}
+
+.ubwc-bulk-table thead th:last-child,
+.ubwc-bulk-table tbody td:last-child {
+	text-align: right;
+}
+
+.ubwc-bulk-table tbody td:nth-child(2) {
+	opacity: 0.72;
+}
+
+.ubwc-bulk-table tbody tr {
+	background: transparent;
+	border-top: 1px solid currentColor;
+}
+
+.ubwc-bulk-table tbody tr {
+	/* `currentColor` at full strength would be far too heavy for a rule. */
+	border-top-color: rgba(128, 128, 128, 0.22);
+}
+
+.ubwc-bulk-table tbody td {
+	padding: 0.5rem 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.ubwc-bulk-table tbody td:first-child {
+	font-weight: 500;
+	opacity: 0.82;
+}
+
+/* The saving is the thing the shopper is scanning for. */
+.ubwc-bulk-table tbody td:last-child {
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+/* -------------------------------------------------------------------------
+ * Narrow screens
+ * ---------------------------------------------------------------------- */
+
+@media (max-width: 600px) {
+	.ubwc-timer {
+		--ubwc-gap: 0.35rem;
+		display: block;
+	}
+
+	.ubwc-timer__inner {
+		padding: 0.75rem 0.85rem 0.85rem;
+	}
+
+	.ubwc-timer--sticky .ubwc-timer__inner {
+		gap: 0.4rem 1rem;
+		padding: 0.6rem 2.75rem 0.6rem 0.9rem;
+	}
+
+	.ubwc-timer--sticky .ubwc-timer__headline {
+		width: 100%;
+		justify-content: center;
+		font-size: 0.68rem;
+	}
+
+	.ubwc-timer__cell {
+		min-width: 2.5ch;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Motion + contrast preferences
+ * ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.ubwc-timer__beacon::after,
+	.ubwc-timer__group.is-tick-a .ubwc-timer__value,
+	.ubwc-timer__group.is-tick-b .ubwc-timer__value {
+		animation: none;
+	}
+
+	.ubwc-timer__fill,
+	.ubwc-sticky-bar-wrap,
+	.ubwc-sticky-bar__dismiss {
+		transition: none;
+	}
+
+	.ubwc-sticky-bar-wrap {
+		transform: none;
+		opacity: 1;
+	}
+}
+
+@media (prefers-contrast: more) {
+	.ubwc-timer {
+		--ubwc-hairline: currentColor;
+		--ubwc-muted: currentColor;
+	}
+
+	.ubwc-timer__cell {
+		border-color: currentColor;
+	}
+}
+
+@media print {
+	.ubwc-sticky-bar-wrap {
+		display: none;
+	}
+}
